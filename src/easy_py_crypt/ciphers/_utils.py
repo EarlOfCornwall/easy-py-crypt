@@ -35,17 +35,6 @@ def translate_letters(
     return "".join(out)
 
 
-def alphabet_letters(text: str, profile: LanguageProfile) -> list[tuple[int, str]]:
-    """Return ``(original_position, lowercase_letter)`` for letters in the alphabet."""
-    index = profile.index
-    result: list[tuple[int, str]] = []
-    for pos, ch in enumerate(text):
-        low = ch.lower()
-        if low in index:
-            result.append((pos, low))
-    return result
-
-
 def normalized_letters(text: str, profile: LanguageProfile) -> str:
     """Return only alphabet letters in lowercase, keeping their order."""
     return "".join(ch.lower() for ch in text if ch.lower() in profile.letter_set)
