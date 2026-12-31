@@ -330,13 +330,14 @@ class EasyCryptApp(App[None]):
         self._update_compact_mode()
         self.query_one("#input-text", TextArea).focus()
 
-    def _update_compact_mode(self) -> None:
-        screen = self.screen
-        screen.set_class(self.size.height < COMPACT_HEIGHT, "compact")
+    def _update_compact_mode(self, height: int | None = None) -> None:
+        current_height = self.size.height if height is None else height
+        # Always mark the base workspace screen, even while a modal is open.
+        self.screen_stack[0].set_class(current_height < COMPACT_HEIGHT, "compact")
 
     def on_resize(self, event: events.Resize) -> None:
-        event.stop()
-        self._update_compact_mode()
+        # ``self.size`` is updated after this handler runs, so use event.size.
+        self._update_compact_mode(event.size.height)
 
     # ------------------------------------------------------------------ params
     async def _rebuild_params(self, *, preserve: bool) -> None:
@@ -674,7 +675,9 @@ class EasyCryptApp(App[None]):
 
         await self._rebuild_params(preserve=True)
         if self._guesses:
-            self._render_guesses()
+            table = self.query_one("#guess-table", DataTable)
+            selected = table.cursor_row if table.row_count else 0
+            self._render_guesses(selected)
         else:
             self._mount_guess_columns()
 
