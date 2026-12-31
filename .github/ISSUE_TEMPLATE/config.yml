@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Usage and API documentation
+    url: https://github.com/EarlOfCornwall/easy-py-crypt#readme
+    about: Check the README (English and Russian) before opening an issue.
+  - name: Security policy
+    url: https://github.com/EarlOfCornwall/easy-py-crypt/blob/main/SECURITY.md
+    about: Please report security vulnerabilities privately, not in public issues.

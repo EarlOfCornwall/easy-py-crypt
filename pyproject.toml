@@ -56,6 +56,19 @@ dev = [
 [tool.hatch.build.targets.wheel]
 packages = ["src/easy_py_crypt"]
 
+[tool.hatch.build.targets.sdist]
+exclude = [
+  "/.corpus",
+  "/.hypothesis",
+  "/.venv",
+  "/.coverage",
+  "/.coverage.*",
+  "/.pytest_cache",
+  "/.mypy_cache",
+  "/.ruff_cache",
+  "/dist",
+]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers"

@@ -1,0 +1,100 @@
+# Release workflow: verifies the code, builds distributions, and attaches them
+# to a GitHub Release for version tags (v*). PyPI publishing is intentionally
+# not configured yet.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build, verify, and publish GitHub release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.1"
+          enable-cache: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Install dependencies
+        run: uv sync --all-groups --locked
+
+      - name: Run tests
+        run: uv run pytest
+
+      - name: Run full benchmark quality gate
+        run: uv run python scripts/benchmark.py
+
+      - name: Check tag matches package version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          uv run python - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          from easy_py_crypt import __version__
+
+          pyproject = Path("pyproject.toml").read_text(encoding="utf-8")
+          match = re.search(r'^version = "([^"]+)"', pyproject, flags=re.MULTILINE)
+          assert match is not None
+          tag = os.environ["GITHUB_REF_NAME"].removeprefix("v")
+          assert tag == __version__ == match.group(1), (
+              f"tag {tag!r} does not match package version {__version__!r}"
+          )
+          print(f"version verified: {__version__}")
+          PY
+
+      - name: Build wheel and source distribution
+        run: uv build
+
+      - name: Validate package metadata
+        run: uvx twine check dist/*
+
+      - name: Install the wheel into a clean virtual environment
+        run: |
+          uv venv --python 3.14 /tmp/epc-smoke
+          uv pip install --python /tmp/epc-smoke/bin/python dist/*.whl
+
+      - name: Smoke-test the installed wheel
+        run: |
+          /tmp/epc-smoke/bin/epc --version
+          test "$(/tmp/epc-smoke/bin/epc encrypt caesar Hello --shift 3)" = "Khoor"
+          /tmp/epc-smoke/bin/python - <<'PY'
+          from importlib.resources import files
+
+          package = files("easy_py_crypt")
+          assert package.joinpath("languages/data/en.json").is_file()
+          assert package.joinpath("languages/data/ru.json").is_file()
+          assert package.joinpath("tui/app.tcss").is_file()
+          print("wheel smoke test passed")
+          PY
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/* \
+            --title "easy-py-crypt ${GITHUB_REF_NAME}" \
+            --generate-notes

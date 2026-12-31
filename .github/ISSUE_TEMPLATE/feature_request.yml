@@ -1,0 +1,47 @@
+name: Feature request
+description: Suggest a new cipher, language, API improvement, or TUI/CLI enhancement.
+title: "feat: "
+labels: ["enhancement", "triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What would you like to do that is currently difficult or impossible?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the API, CLI, TUI behavior, or documentation you would like to see.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - New classical cipher
+        - New language profile
+        - Cracking / detection quality
+        - Python API
+        - CLI (epc)
+        - TUI
+        - File handling
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and discussions for similar requests.
+          required: true
+        - label: If proposing a cipher or language, I can help with tests or data and licensing details.

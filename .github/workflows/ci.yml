@@ -1,0 +1,122 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+    env:
+      UV_PYTHON: ${{ matrix.python-version }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.1"
+          enable-cache: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: uv sync --all-groups --locked
+
+      - name: Lint
+        run: uv run ruff check src tests scripts
+
+      - name: Check formatting
+        run: uv run ruff format --check src tests scripts
+
+      - name: Type check
+        run: uv run mypy src
+
+      - name: Run tests with coverage
+        run: >-
+          uv run pytest
+          --cov=easy_py_crypt
+          --cov-report=term-missing
+          --cov-fail-under=94
+
+      - name: Run benchmark quality gate (quick)
+        run: uv run python scripts/benchmark.py --quick
+
+  build:
+    name: Build and smoke-test distributions
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.1"
+          enable-cache: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Install dependencies
+        run: uv sync --all-groups --locked
+
+      - name: Build wheel and source distribution
+        run: uv build
+
+      - name: Validate package metadata
+        run: uvx twine check dist/*
+
+      - name: Install the wheel into a clean virtual environment
+        run: |
+          uv venv --python 3.14 /tmp/epc-smoke
+          uv pip install --python /tmp/epc-smoke/bin/python dist/*.whl
+
+      - name: Smoke-test the installed wheel
+        run: |
+          /tmp/epc-smoke/bin/epc --version
+          test "$(/tmp/epc-smoke/bin/epc encrypt caesar Hello --shift 3)" = "Khoor"
+          /tmp/epc-smoke/bin/epc ciphers --json > /dev/null
+          /tmp/epc-smoke/bin/python - <<'PY'
+          from importlib.resources import files
+
+          from easy_py_crypt import Caesar, CipherGuesser
+
+          package = files("easy_py_crypt")
+          assert package.joinpath("languages/data/en.json").is_file()
+          assert package.joinpath("languages/data/ru.json").is_file()
+          assert package.joinpath("tui/app.tcss").is_file()
+
+          ciphertext = Caesar(shift=3, language="en").encrypt(
+              "The science of cryptography has a long and fascinating history. " * 3
+          )
+          best = CipherGuesser(languages=["en"], ciphers=["caesar"]).guess(ciphertext).best
+          assert best is not None and best.cipher == "caesar" and best.params == {"shift": 3}
+          print("wheel smoke test passed")
+          PY
+
+      - name: Upload distributions
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
