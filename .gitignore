@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+
+# Tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.benchmarks/
+.cache/
+
+# Local scratch and source corpora
+.corpus/
+
+# Local planning and agent documents (never published)
+/AGENT.md
+/AGENTS.md
+/PLAN.md
+/SPEC.md
+
+# Local environment and secrets
+.env
+.env.*
+.DS_Store
