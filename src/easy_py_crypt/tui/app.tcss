@@ -1,0 +1,367 @@
+Screen {
+    background: $background;
+}
+
+#top-bar {
+    height: 1;
+    background: $panel;
+    padding: 0 1;
+    align-vertical: middle;
+}
+
+#brand {
+    width: auto;
+    height: 1;
+    text-style: bold;
+    color: $accent;
+}
+
+#tagline {
+    width: auto;
+    height: 1;
+    color: $text-muted;
+    margin-left: 2;
+}
+
+#top-spacer {
+    width: 1fr;
+    height: 1;
+}
+
+#top-bar Button {
+    height: 1;
+    min-height: 1;
+    min-width: 0;
+    border: none;
+    padding: 0 1;
+    margin: 0 0 0 1;
+    background: $boost;
+    color: $text;
+}
+
+#top-bar Button:hover {
+    background: $primary;
+    color: $text;
+}
+
+#input-card {
+    height: 8;
+    margin: 0 1;
+    padding: 0 1;
+    border: round $primary;
+    background: $surface;
+}
+
+#input-toolbar {
+    height: 1;
+}
+
+#input-title {
+    width: auto;
+    height: 1;
+    text-style: bold;
+}
+
+#source-label {
+    width: auto;
+    height: 1;
+    margin-left: 2;
+    color: $text-muted;
+}
+
+#input-spacer {
+    width: 1fr;
+    height: 1;
+}
+
+#input-toolbar Button {
+    height: 1;
+    min-height: 1;
+    min-width: 0;
+    border: none;
+    padding: 0 1;
+    margin: 0 0 0 1;
+    background: $boost;
+    color: $text;
+}
+
+#input-toolbar Button:hover {
+    background: $primary;
+    color: $text;
+}
+
+#input-text {
+    height: 1fr;
+    border: none;
+    background: $surface;
+    padding: 0 1;
+}
+
+#workspace-tabs {
+    height: 1fr;
+    margin: 0 1;
+}
+
+TabPane {
+    padding: 0 1;
+}
+
+#cipher-pane {
+    height: 1fr;
+}
+
+#cipher-row {
+    height: auto;
+    align-vertical: bottom;
+}
+
+#analyze-row {
+    height: auto;
+    align-vertical: bottom;
+}
+
+.field {
+    height: auto;
+    width: auto;
+    margin-right: 1;
+}
+
+.field-label {
+    height: 1;
+    width: auto;
+    color: $text-muted;
+}
+
+#direction-select {
+    width: 16;
+}
+
+#cipher-select {
+    width: 27;
+}
+
+#cipher-language-select {
+    width: 18;
+}
+
+#analysis-cipher-select {
+    width: 30;
+}
+
+#analysis-language-select {
+    width: 20;
+}
+
+#run-btn {
+    height: 3;
+    min-width: 13;
+    margin-top: 1;
+}
+
+#analyze-btn {
+    height: 3;
+    min-width: 14;
+    margin-top: 1;
+}
+
+#params-row {
+    height: auto;
+    align-vertical: bottom;
+}
+
+#params-box {
+    height: auto;
+    width: 1fr;
+    layout: horizontal;
+}
+
+.param-field {
+    height: auto;
+    margin-right: 2;
+}
+
+.param-int {
+    width: 10;
+}
+
+.param-str {
+    width: 40;
+}
+
+#generate-key-btn {
+    height: 3;
+    margin-top: 1;
+}
+
+.hidden {
+    display: none;
+}
+
+#cipher-summary {
+    height: auto;
+    max-height: 2;
+    margin-top: 1;
+    color: $text-muted;
+}
+
+#result-toolbar {
+    height: 1;
+    margin-top: 0;
+    align-vertical: middle;
+}
+
+#result-title {
+    width: auto;
+    height: 1;
+    text-style: bold;
+}
+
+#result-spacer {
+    width: 1fr;
+    height: 1;
+}
+
+#result-toolbar Button {
+    height: 1;
+    min-height: 1;
+    min-width: 0;
+    border: none;
+    padding: 0 1;
+    background: $boost;
+    color: $text;
+}
+
+#result-toolbar Button:hover {
+    background: $primary;
+    color: $text;
+}
+
+#output-text {
+    height: 1fr;
+    border: round $primary;
+    background: $surface;
+    padding: 0 1;
+}
+
+#analyze-pane {
+    height: 1fr;
+}
+
+#analysis-hint {
+    height: auto;
+    max-height: 3;
+    margin-top: 1;
+    color: $text-muted;
+}
+
+#guess-table {
+    height: 40%;
+    margin-top: 1;
+    border: round $primary;
+    background: $surface;
+}
+
+#preview-title {
+    height: 1;
+    margin-top: 1;
+    text-style: bold;
+}
+
+#guess-preview {
+    height: 1fr;
+    border: round $primary;
+    background: $surface;
+    padding: 0 1;
+}
+
+#status-bar {
+    height: 1;
+    background: $panel;
+    color: $text-muted;
+    padding: 0 1;
+}
+
+ModalScreen {
+    align: center middle;
+    background: $background 60%;
+}
+
+.modal-container {
+    width: 78;
+    max-width: 96%;
+    height: auto;
+    max-height: 90%;
+    background: $surface;
+    border: round $primary;
+    padding: 1 2;
+}
+
+.modal-title {
+    height: auto;
+    margin-bottom: 1;
+    text-style: bold;
+    color: $accent;
+}
+
+.modal-hint {
+    height: auto;
+    margin-bottom: 1;
+    color: $text-muted;
+}
+
+.modal-body {
+    height: auto;
+    margin-bottom: 1;
+}
+
+#file-path-input {
+    width: 1fr;
+}
+
+#overwrite-checkbox {
+    height: auto;
+    margin-top: 1;
+}
+
+.form-error {
+    height: auto;
+    min-height: 1;
+    margin-top: 1;
+    color: $error;
+}
+
+.modal-buttons {
+    height: auto;
+    margin-top: 1;
+    align-horizontal: right;
+}
+
+.modal-buttons Button {
+    margin-left: 1;
+}
+
+Screen.compact #input-card {
+    height: 6;
+}
+
+Screen.compact #cipher-summary {
+    display: none;
+}
+
+Screen.compact #analysis-hint {
+    display: none;
+}
+
+Screen.compact #guess-table {
+    height: 1fr;
+    min-height: 3;
+}
+
+Screen.compact #preview-title {
+    margin-top: 0;
+}
+
+Screen.compact #guess-preview {
+    height: 1fr;
+    min-height: 3;
+}
